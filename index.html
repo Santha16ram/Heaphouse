@@ -1,0 +1,599 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#app{font-family:var(--font-sans);color:var(--color-text-primary);background:var(--color-background-tertiary);min-height:100vh}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px 12px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);position:sticky;top:0;z-index:100}
+.nav-btn{padding:5px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer;font-size:12px;font-family:var(--font-sans);transition:all 0.18s}
+.nav-btn:hover,.nav-btn.active{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+.section{padding:1.5rem 1rem;display:none}
+.section.visible{display:block}
+.sec-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:1.25rem;text-align:center}
+
+/* Landing */
+#landing{text-align:center;padding:2.5rem 1rem;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.hero-title{font-size:clamp(1.2rem,3.5vw,1.75rem);font-weight:500;color:var(--color-text-primary);margin-bottom:0.6rem;line-height:1.35}
+.hero-sub{font-size:14px;color:var(--color-text-secondary);max-width:480px;margin:0 auto 1.5rem;line-height:1.6}
+.btn-primary{padding:9px 22px;background:var(--color-background-info);color:var(--color-text-info);border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-sans);transition:all 0.18s}
+.btn-primary:hover{filter:brightness(0.92)}
+
+/* Animated warehouse boxes in landing */
+.warehouse-anim{margin:1.5rem auto;position:relative;height:130px;width:280px}
+.wbox{position:absolute;width:50px;height:50px;border-radius:6px;border:0.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;color:var(--color-text-primary);background:var(--color-background-secondary);transition:all 0.6s ease}
+.wbox.b50{background:#EEEDFE;border-color:#AFA9EC;color:#3C3489}
+.wbox.b30{background:#E1F5EE;border-color:#5DCAA5;color:#085041}
+.wbox.b40{background:#FAEEDA;border-color:#EF9F27;color:#633806}
+.wbox.b10{background:#FAECE7;border-color:#F0997B;color:#712B13}
+.wbox.b20{background:#E6F1FB;border-color:#85B7EB;color:#0C447C}
+
+/* Tree SVG */
+#tree-wrap{width:100%;overflow:hidden}
+.tree-svg-node{cursor:pointer;transition:all 0.3s}
+.tree-node-circle{transition:all 0.3s}
+
+/* Array display */
+.array-wrap{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:0.75rem;justify-content:center}
+.arr-cell{min-width:42px;height:42px;border-radius:6px;border:0.5px solid var(--color-border-secondary);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--color-background-secondary);transition:all 0.3s;position:relative}
+.arr-cell .val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.arr-cell .idx{font-size:10px;color:var(--color-text-tertiary);margin-top:1px}
+.arr-cell.highlight{background:var(--color-background-warning);border-color:var(--color-border-warning)}
+.arr-cell.swap{background:var(--color-background-success);border-color:var(--color-border-success)}
+.arr-cell.comparing{background:var(--color-background-info);border-color:var(--color-border-info)}
+
+/* Controls */
+.ctrl-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.ctrl-btn{padding:6px 14px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-secondary);color:var(--color-text-secondary);font-size:12px;cursor:pointer;font-family:var(--font-sans);transition:all 0.18s}
+.ctrl-btn:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.ctrl-btn.danger{border-color:var(--color-border-danger);color:var(--color-text-danger)}
+.ctrl-btn.danger:hover{background:var(--color-background-danger)}
+.ctrl-btn.success{border-color:var(--color-border-success);color:var(--color-text-success)}
+.ctrl-btn.success:hover{background:var(--color-background-success)}
+input[type=number]{width:72px;padding:6px 8px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;font-family:var(--font-sans)}
+input[type=range]{accent-color:var(--color-text-info)}
+
+/* Toggle */
+.toggle-group{display:flex;border:0.5px solid var(--color-border-secondary);border-radius:6px;overflow:hidden}
+.tog{padding:5px 14px;font-size:12px;cursor:pointer;background:transparent;border:none;color:var(--color-text-secondary);font-family:var(--font-sans);transition:all 0.18s}
+.tog.active{background:var(--color-background-info);color:var(--color-text-info)}
+
+/* Status */
+.status{padding:8px 12px;border-radius:6px;font-size:12px;color:var(--color-text-secondary);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);min-height:36px;margin-bottom:0.75rem;line-height:1.5}
+.status.ok{color:var(--color-text-success);border-color:var(--color-border-success);background:var(--color-background-success)}
+.status.warn{color:var(--color-text-warning);border-color:var(--color-border-warning);background:var(--color-background-warning)}
+.status.err{color:var(--color-text-danger);border-color:var(--color-border-danger);background:var(--color-background-danger)}
+
+/* Stats */
+.stats-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.stat-card{flex:1;min-width:80px;background:var(--color-background-secondary);border-radius:8px;padding:8px 12px}
+.stat-label{font-size:11px;color:var(--color-text-tertiary)}
+.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+
+/* Concept cards */
+.concept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:1rem}
+.concept-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:0.9rem}
+.concept-card .term{font-size:11px;font-weight:500;color:var(--color-text-info);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem}
+.concept-card .meaning{font-size:13px;color:var(--color-text-primary);margin-bottom:0.4rem;line-height:1.5}
+.concept-card .analogy{font-size:12px;color:var(--color-text-secondary);line-height:1.5;border-top:0.5px solid var(--color-border-tertiary);padding-top:0.4rem;margin-top:0.4rem}
+
+/* PQ section */
+.pq-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+@media(max-width:520px){.pq-grid{grid-template-columns:1fr}}
+.pq-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:1rem}
+.pq-row{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:6px;margin-bottom:4px;font-size:13px;background:var(--color-background-secondary)}
+.pq-pri{font-size:11px;color:var(--color-text-secondary)}
+
+/* Quiz */
+.quiz-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:1.25rem;max-width:540px;margin:0 auto}
+.quiz-q{font-size:14px;color:var(--color-text-primary);margin-bottom:1rem;line-height:1.5}
+.quiz-q span{color:var(--color-text-info);font-weight:500}
+.opt{width:100%;text-align:left;padding:8px 12px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:6px;cursor:pointer;font-size:13px;color:var(--color-text-primary);font-family:var(--font-sans);margin-bottom:6px;transition:all 0.18s}
+.opt:hover{border-color:var(--color-border-primary)}
+.opt.correct{background:var(--color-background-success);border-color:var(--color-border-success);color:var(--color-text-success);animation:pulse 0.35s}
+.opt.wrong{background:var(--color-background-danger);border-color:var(--color-border-danger);color:var(--color-text-danger);animation:shake 0.35s}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.prog-bar{height:3px;background:var(--color-border-tertiary);border-radius:2px;margin-bottom:1rem}
+.prog-fill{height:100%;background:var(--color-text-info);border-radius:2px;transition:width 0.4s}
+.quiz-fb{font-size:12px;margin-top:0.5rem;min-height:1.5rem;line-height:1.5}
+.node-colors{fill:none}
+</style>
+
+<div id="app">
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden">Heap Warehouse Explorer: interactive binary heap and priority queue visualizer</h2>
+
+<div id="landing" class="section visible">
+  <div class="hero-title">Organize Smart: Learn Heaps Through a Warehouse</div>
+  <p class="hero-sub">A heap is a warehouse where the highest-priority package always sits on top — automatically. Watch the tree reorganize itself every time you add or remove a box.</p>
+  <div class="warehouse-anim" id="wanim">
+    <div class="wbox b50" id="wb0" style="top:0;left:115px">50</div>
+    <div class="wbox b40" id="wb1" style="top:65px;left:185px">40</div>
+    <div class="wbox b30" id="wb2" style="top:65px;left:45px">30</div>
+    <div class="wbox b20" id="wb3" style="top:0;left:185px;opacity:0">20</div>
+    <div class="wbox b10" id="wb4" style="top:0;left:45px;opacity:0">10</div>
+  </div>
+  <button class="btn-primary" onclick="show('sim')">Start Simulation →</button>
+  <div style="display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem;font-size:12px;color:var(--color-text-secondary)">
+    <span>🌳 Binary Tree View</span>
+    <span>📦 Array Sync</span>
+    <span>↕ Heapify Animations</span>
+    <span>❓ 13-question Quiz</span>
+  </div>
+</div>
+
+<nav>
+  <button class="nav-btn active" onclick="show('landing')">Home</button>
+  <button class="nav-btn" onclick="show('sim')">Simulation</button>
+  <button class="nav-btn" onclick="show('concepts')">Concepts</button>
+  <button class="nav-btn" onclick="show('pq')">Priority Queue</button>
+  <button class="nav-btn" onclick="show('quiz')">Quiz</button>
+</nav>
+
+<div id="sim" class="section">
+  <div class="ctrl-row">
+    <div class="toggle-group">
+      <button class="tog active" id="tog-max" onclick="setHeapType('max')">Max Heap</button>
+      <button class="tog" id="tog-min" onclick="setHeapType('min')">Min Heap</button>
+    </div>
+    <input type="number" id="ins-val" placeholder="Value" min="1" max="99" value="">
+    <button class="ctrl-btn success" onclick="doInsert()">+ Insert</button>
+    <button class="ctrl-btn danger" onclick="doExtract()">- Extract Root</button>
+    <button class="ctrl-btn" onclick="doReset()">↺ Reset</button>
+  </div>
+  <div class="ctrl-row" style="gap:8px;align-items:center">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Speed:</span>
+    <input type="range" min="1" max="5" value="3" step="1" id="speed-sl" oninput="document.getElementById('spd-lbl').textContent=this.value+'x'">
+    <span id="spd-lbl" style="font-size:12px;color:var(--color-text-secondary)">3x</span>
+    <button class="ctrl-btn" onclick="doStep()" id="step-btn">Step ›</button>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Size</div><div class="stat-val" id="st-size">5</div></div>
+    <div class="stat-card"><div class="stat-label">Comparisons</div><div class="stat-val" id="st-cmp">0</div></div>
+    <div class="stat-card"><div class="stat-label">Swaps</div><div class="stat-val" id="st-sw">0</div></div>
+    <div class="stat-card"><div class="stat-label">Depth</div><div class="stat-val" id="st-dep">0</div></div>
+  </div>
+  <div class="status" id="status-bar">Ready. Insert a value or extract the root.</div>
+  <div id="tree-wrap"></div>
+  <div style="margin-top:1rem">
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;text-align:center">Array representation</div>
+    <div class="array-wrap" id="arr-display"></div>
+  </div>
+  <div style="margin-top:0.75rem;font-size:12px;color:var(--color-text-tertiary);text-align:center">
+    Heap property: <span id="heap-prop-label" style="color:var(--color-text-info)">Parent &ge; Children (Max Heap)</span>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:11px;color:var(--color-text-secondary)">
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#EEEDFE;border:1px solid #AFA9EC;margin-right:3px"></span>Normal</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#FAEEDA;border:1px solid #EF9F27;margin-right:3px"></span>Comparing</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#EAF3DE;border:1px solid #97C459;margin-right:3px"></span>Swapping</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#FCEBEB;border:1px solid #F09595;margin-right:3px"></span>Root/Extracted</span>
+  </div>
+</div>
+
+<div id="concepts" class="section">
+  <div class="sec-title">Heap concepts</div>
+  <div class="concept-grid">
+    <div class="concept-card"><div class="term">Heap</div><div class="meaning">A complete binary tree where every parent satisfies the heap property with its children.</div><div class="analogy">A warehouse shelf where the boss (root) always has the highest priority package on top.</div></div>
+    <div class="concept-card"><div class="term">Max Heap</div><div class="meaning">Parent is always &ge; both children. Largest value lives at the root.</div><div class="analogy">The most urgent package is always at the top of the stack, ready to ship first.</div></div>
+    <div class="concept-card"><div class="term">Min Heap</div><div class="meaning">Parent is always &le; both children. Smallest value lives at the root.</div><div class="analogy">The cheapest or earliest-due package always sits on top.</div></div>
+    <div class="concept-card"><div class="term">Heapify Up</div><div class="meaning">After inserting at the end, bubble the new element up by swapping with its parent until heap property holds.</div><div class="analogy">New box arrives at ground floor — it climbs up the shelves until it finds its correct spot.</div></div>
+    <div class="concept-card"><div class="term">Heapify Down</div><div class="meaning">After removing root, move the last element to root, then sink it down by swapping with the larger (max) or smaller (min) child.</div><div class="analogy">Temporary replacement worker at the top — shuffles down until someone more senior takes their spot.</div></div>
+    <div class="concept-card"><div class="term">Complete Binary Tree</div><div class="meaning">All levels are fully filled except possibly the last, which fills left to right.</div><div class="analogy">Shelves filled row by row, left to right — no gaps until the bottom row.</div></div>
+    <div class="concept-card"><div class="term">Array Mapping</div><div class="meaning">Node at index i: left child = 2i+1, right child = 2i+2, parent = floor((i-1)/2).</div><div class="analogy">Each shelf has a numbered slot — math tells you exactly where a package's children and parent live.</div></div>
+    <div class="concept-card"><div class="term">O(log n) operations</div><div class="meaning">Insert and extract both run in O(log n) time because the tree height is log n.</div><div class="analogy">The shelf is only log n floors tall — you never climb more than that many levels.</div></div>
+  </div>
+  <div style="margin-top:1.25rem;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:1rem;overflow-x:auto">
+    <table style="width:100%;font-size:13px;border-collapse:collapse;table-layout:fixed">
+      <tr style="border-bottom:0.5px solid var(--color-border-tertiary)">
+        <th style="padding:7px 8px;text-align:left;color:var(--color-text-secondary);font-weight:500">Concept</th>
+        <th style="padding:7px 8px;text-align:left;color:var(--color-text-secondary);font-weight:500">Maze analogy</th>
+        <th style="padding:7px 8px;text-align:left;color:var(--color-text-secondary);font-weight:500">Code meaning</th>
+      </tr>
+      <tr style="border-bottom:0.5px solid var(--color-border-tertiary)"><td style="padding:7px 8px">Heap</td><td style="padding:7px 8px;color:var(--color-text-secondary)">Complete binary tree</td><td style="padding:7px 8px;color:var(--color-text-secondary)">Array + heap property</td></tr>
+      <tr style="border-bottom:0.5px solid var(--color-border-tertiary)"><td style="padding:7px 8px">Heapify Up</td><td style="padding:7px 8px;color:var(--color-text-secondary)">Box climbs shelves</td><td style="padding:7px 8px;color:var(--color-text-secondary)">Swap with parent</td></tr>
+      <tr style="border-bottom:0.5px solid var(--color-border-tertiary)"><td style="padding:7px 8px">Heapify Down</td><td style="padding:7px 8px;color:var(--color-text-secondary)">Replacement sinks down</td><td style="padding:7px 8px;color:var(--color-text-secondary)">Swap with larger child</td></tr>
+      <tr style="border-bottom:0.5px solid var(--color-border-tertiary)"><td style="padding:7px 8px">Root</td><td style="padding:7px 8px;color:var(--color-text-secondary)">Top shelf</td><td style="padding:7px 8px;color:var(--color-text-secondary)">heap[0]</td></tr>
+      <tr><td style="padding:7px 8px">Insert</td><td style="padding:7px 8px;color:var(--color-text-secondary)">New box at bottom</td><td style="padding:7px 8px;color:var(--color-text-secondary)">Push then heapify up</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="pq" class="section">
+  <div class="sec-title">Priority Queue = Heap internally</div>
+  <p style="font-size:13px;color:var(--color-text-secondary);text-align:center;max-width:480px;margin:0 auto 1.25rem;line-height:1.6">A Priority Queue is an abstract idea: always serve the highest-priority item first. A Heap is how you implement it efficiently. The PQ is the interface; the heap is the engine.</p>
+  <div class="pq-grid">
+    <div class="pq-card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:0.75rem;color:var(--color-text-primary)">Priority Queue (interface)</div>
+      <div class="pq-row"><span>Emergency surgery</span><span class="pq-pri">Priority: 10</span></div>
+      <div class="pq-row"><span>Urgent delivery</span><span class="pq-pri">Priority: 8</span></div>
+      <div class="pq-row"><span>Standard shipment</span><span class="pq-pri">Priority: 5</span></div>
+      <div class="pq-row"><span>Low-priority mail</span><span class="pq-pri">Priority: 2</span></div>
+      <div style="margin-top:0.75rem;font-size:12px;color:var(--color-text-secondary)">Always dequeues the highest-priority item next, regardless of insertion order.</div>
+    </div>
+    <div class="pq-card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:0.75rem;color:var(--color-text-primary)">Max Heap (engine)</div>
+      <div style="text-align:center;margin:0.5rem 0">
+        <svg width="100%" viewBox="0 0 220 130">
+          <defs><marker id="aw2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+          <circle cx="110" cy="28" r="24" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="1"/>
+          <text x="110" y="33" text-anchor="middle" font-size="15" font-weight="500" fill="#3C3489">10</text>
+          <circle cx="60" cy="82" r="20" fill="#E1F5EE" stroke="#5DCAA5" stroke-width="1"/>
+          <text x="60" y="87" text-anchor="middle" font-size="13" fill="#085041">8</text>
+          <circle cx="160" cy="82" r="20" fill="#FAEEDA" stroke="#EF9F27" stroke-width="1"/>
+          <text x="160" y="87" text-anchor="middle" font-size="13" fill="#633806">5</text>
+          <circle cx="30" cy="118" r="16" fill="#FAECE7" stroke="#F0997B" stroke-width="1"/>
+          <text x="30" y="123" text-anchor="middle" font-size="11" fill="#712B13">2</text>
+          <line x1="92" y1="48" x2="76" y2="64" stroke="#888780" stroke-width="0.8" marker-end="url(#aw2)"/>
+          <line x1="128" y1="48" x2="144" y2="64" stroke="#888780" stroke-width="0.8" marker-end="url(#aw2)"/>
+          <line x1="46" y1="99" x2="40" y2="104" stroke="#888780" stroke-width="0.8" marker-end="url(#aw2)"/>
+          <text x="110" y="120" text-anchor="middle" font-size="11" fill="#888780">array: [10, 8, 5, 2]</text>
+        </svg>
+      </div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">Root is always the max. Extract in O(log n). Perfect for priority queues, scheduling, Dijkstra's algorithm.</div>
+    </div>
+  </div>
+  <div style="margin-top:1rem;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:1rem">
+    <div style="font-size:13px;font-weight:500;margin-bottom:0.75rem">Real-world uses of heaps / priority queues</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;font-size:12px;color:var(--color-text-secondary)">
+      <div style="background:var(--color-background-secondary);border-radius:6px;padding:8px"><strong style="color:var(--color-text-primary);display:block;margin-bottom:2px">OS scheduling</strong>Processes sorted by priority for CPU time</div>
+      <div style="background:var(--color-background-secondary);border-radius:6px;padding:8px"><strong style="color:var(--color-text-primary);display:block;margin-bottom:2px">Dijkstra's algo</strong>Always expand shortest-distance node next</div>
+      <div style="background:var(--color-background-secondary);border-radius:6px;padding:8px"><strong style="color:var(--color-text-primary);display:block;margin-bottom:2px">Heap sort</strong>Sort in O(n log n) using a heap</div>
+      <div style="background:var(--color-background-secondary);border-radius:6px;padding:8px"><strong style="color:var(--color-text-primary);display:block;margin-bottom:2px">Event simulation</strong>Process events in chronological order</div>
+    </div>
+  </div>
+</div>
+
+<div id="quiz" class="section">
+  <div class="sec-title">Test your understanding</div>
+  <div class="quiz-card">
+    <div class="prog-bar"><div class="prog-fill" id="qfill" style="width:7%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:0.9rem">
+      <span id="qnum">Q1 / 13</span>
+      <span id="qscore">Score: 0</span>
+    </div>
+    <div class="quiz-q" id="quiz-q"></div>
+    <div id="quiz-opts"></div>
+    <div class="quiz-fb" id="quiz-fb"></div>
+    <div id="quiz-next" style="text-align:right;margin-top:0.75rem"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const SECTIONS=['landing','sim','concepts','pq','quiz'];
+function show(id){
+  SECTIONS.forEach(s=>{
+    const el=document.getElementById(s);
+    if(el)el.className='section'+(s===id?' visible':'');
+  });
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['landing','sim','concepts','pq','quiz'][i]===id);
+  });
+  if(id==='quiz'&&!quizStarted)initQuiz();
+  if(id==='sim')renderTree();
+}
+
+let heap=[50,30,40,10,20];
+let isMax=true;
+let totalCmp=0,totalSw=0;
+let pendingSteps=[],stepIdx=0,isAnimating=false;
+let highlights={};
+
+function getSpeed(){return parseInt(document.getElementById('speed-sl').value)||3;}
+function delay(){return Math.round(700/getSpeed());}
+
+function setHeapType(t){
+  isMax=t==='max';
+  document.getElementById('tog-max').className='tog'+(isMax?' active':'');
+  document.getElementById('tog-min').className='tog'+(!isMax?' active':'');
+  document.getElementById('heap-prop-label').innerHTML=isMax?'Parent &ge; Children (Max Heap)':'Parent &le; Children (Min Heap)';
+  rebuildHeap();
+  setStatus(isMax?'Switched to Max Heap — rebuilding...':'Switched to Min Heap — rebuilding...','');
+}
+
+function rebuildHeap(){
+  const arr=[...heap];
+  heap=[];
+  arr.forEach(v=>{insertRaw(v);});
+  renderTree();
+}
+
+function insertRaw(v){
+  heap.push(v);
+  let i=heap.length-1;
+  while(i>0){
+    const p=Math.floor((i-1)/2);
+    const cond=isMax?heap[i]>heap[p]:heap[i]<heap[p];
+    if(cond){[heap[i],heap[p]]=[heap[p],heap[i]];i=p;}
+    else break;
+  }
+}
+
+function compare(a,b){return isMax?a>b:a<b;}
+
+function doInsert(){
+  if(isAnimating)return;
+  const inp=document.getElementById('ins-val');
+  const v=parseInt(inp.value);
+  if(isNaN(v)||v<1||v>999){setStatus('Enter a number between 1 and 999','err');return;}
+  if(heap.length>=15){setStatus('Heap full (max 15 for display)','err');return;}
+  inp.value='';
+  heap.push(v);
+  setStatus(`Inserting ${v} → added at position ${heap.length-1} (end of array), now heapifying up...`,'warn');
+  renderTree({newIdx:heap.length-1});
+  buildHeapifyUpSteps(heap.length-1);
+  runSteps();
+}
+
+function doExtract(){
+  if(isAnimating)return;
+  if(heap.length===0){setStatus('Heap is empty!','err');return;}
+  const root=heap[0];
+  if(heap.length===1){heap=[];renderTree();setStatus(`Extracted root: ${root} — heap is now empty`,'ok');updateStats();return;}
+  setStatus(`Extracting root ${root} → moving last element (${heap[heap.length-1]}) to root, heapifying down...`,'warn');
+  renderTree({extractIdx:0});
+  setTimeout(()=>{
+    heap[0]=heap.pop();
+    buildHeapifyDownSteps(0);
+    runSteps(root);
+  },delay());
+}
+
+function doReset(){
+  isAnimating=false;pendingSteps=[];stepIdx=0;highlights={};
+  heap=[50,30,40,10,20];
+  totalCmp=0;totalSw=0;
+  updateStats();
+  renderTree();
+  setStatus('Heap reset to default [50, 30, 40, 10, 20]','');
+}
+
+function buildHeapifyUpSteps(idx){
+  pendingSteps=[];stepIdx=0;
+  let i=idx;
+  while(i>0){
+    const p=Math.floor((i-1)/2);
+    pendingSteps.push({type:'compare',a:i,b:p});
+    if(compare(heap[i],heap[p])){
+      pendingSteps.push({type:'swap',a:i,b:p});
+      [heap[i],heap[p]]=[heap[p],heap[i]];
+      i=p;
+    } else {
+      pendingSteps.push({type:'done_up'});
+      break;
+    }
+  }
+  if(pendingSteps.length===0||pendingSteps[pendingSteps.length-1]?.type!=='done_up')
+    pendingSteps.push({type:'done_up'});
+}
+
+function buildHeapifyDownSteps(idx){
+  pendingSteps=[];stepIdx=0;
+  let i=idx;
+  while(true){
+    const l=2*i+1,r=2*i+2,n=heap.length;
+    let target=i;
+    pendingSteps.push({type:'compare',a:i,b:l<n?l:-1,note:`Checking left child`});
+    if(l<n&&compare(heap[l],heap[target]))target=l;
+    if(r<n){
+      pendingSteps.push({type:'compare',a:i,b:r,note:`Checking right child`});
+      if(compare(heap[r],heap[target]))target=r;
+    }
+    if(target!==i){
+      pendingSteps.push({type:'swap',a:i,b:target});
+      [heap[i],heap[target]]=[heap[target],heap[i]];
+      i=target;
+    } else {
+      pendingSteps.push({type:'done_down'});
+      break;
+    }
+  }
+}
+
+function doStep(){
+  if(pendingSteps.length===0||stepIdx>=pendingSteps.length){setStatus('No active operation. Insert or extract first.','');return;}
+  const s=pendingSteps[stepIdx++];
+  applyStep(s);
+}
+
+function runSteps(extractedRoot){
+  if(pendingSteps.length===0){finishOp(extractedRoot);return;}
+  isAnimating=true;
+  function next(){
+    if(stepIdx>=pendingSteps.length){isAnimating=false;finishOp(extractedRoot);return;}
+    const s=pendingSteps[stepIdx++];
+    applyStep(s);
+    setTimeout(next,delay());
+  }
+  setTimeout(next,delay());
+}
+
+function applyStep(s){
+  highlights={};
+  if(s.type==='compare'){
+    totalCmp++;
+    if(s.a>=0)highlights[s.a]='compare';
+    if(s.b>=0)highlights[s.b]='compare';
+    setStatus(`Comparing index ${s.a} (${heap[s.a]}) with index ${s.b>=0?s.b:'—'} (${s.b>=0?heap[s.b]:'—'})${s.note?' — '+s.note:''}...`,'warn');
+  } else if(s.type==='swap'){
+    totalSw++;
+    highlights[s.a]='swap';highlights[s.b]='swap';
+    setStatus(`Swapping ${heap[s.a]} ↔ ${heap[s.b]} to restore heap property`,'warn');
+  } else if(s.type==='done_up'){
+    setStatus(`Heapify up complete — heap property restored!`,'ok');
+  } else if(s.type==='done_down'){
+    setStatus(`Heapify down complete — heap property restored!`,'ok');
+  }
+  updateStats();
+  renderTree();
+}
+
+function finishOp(extracted){
+  highlights={};
+  pendingSteps=[];stepIdx=0;
+  if(extracted!=null)setStatus(`Done! Extracted root was ${extracted}. Heap restored.`,'ok');
+  renderTree();updateStats();
+}
+
+function setStatus(msg,cls){
+  const el=document.getElementById('status-bar');
+  el.textContent=msg;
+  el.className='status'+(cls?' '+cls:'');
+}
+
+function updateStats(){
+  const n=heap.length;
+  document.getElementById('st-size').textContent=n;
+  document.getElementById('st-cmp').textContent=totalCmp;
+  document.getElementById('st-sw').textContent=totalSw;
+  document.getElementById('st-dep').textContent=n>0?Math.floor(Math.log2(n)):0;
+}
+
+function getNodeColor(i){
+  const h=highlights[i];
+  if(h==='swap')return{fill:'#EAF3DE',stroke:'#97C459',text:'#27500A'};
+  if(h==='compare')return{fill:'#FAEEDA',stroke:'#EF9F27',text:'#633806'};
+  if(i===0)return{fill:'#FCEBEB',stroke:'#F09595',text:'#791F1F'};
+  return{fill:'#EEEDFE',stroke:'#AFA9EC',text:'#3C3489'};
+}
+
+function renderTree(opts={}){
+  const wrap=document.getElementById('tree-wrap');
+  if(!wrap)return;
+  const n=heap.length;
+  if(n===0){
+    wrap.innerHTML='<div style="text-align:center;color:var(--color-text-tertiary);font-size:13px;padding:2rem">Heap is empty</div>';
+    renderArray();return;
+  }
+  const W=620,PAD=30;
+  const levels=Math.floor(Math.log2(n))+1;
+  const H=levels*80+60;
+  const positions=[];
+  for(let i=0;i<n;i++){
+    const lvl=Math.floor(Math.log2(i+1));
+    const posInLvl=i-(Math.pow(2,lvl)-1);
+    const total=Math.pow(2,lvl);
+    const cellW=(W-2*PAD)/total;
+    const x=PAD+cellW*posInLvl+cellW/2;
+    const y=50+lvl*78;
+    positions.push({x,y});
+  }
+  let svg=`<svg width="100%" viewBox="0 0 ${W} ${H}" style="display:block">`;
+  for(let i=0;i<n;i++){
+    const l=2*i+1,r=2*i+2;
+    if(l<n){const p=positions[i],c=positions[l];svg+=`<line x1="${p.x}" y1="${p.y}" x2="${c.x}" y2="${c.y}" stroke="var(--color-border-secondary)" stroke-width="0.8" fill="none"/>`;}
+    if(r<n){const p=positions[i],c=positions[r];svg+=`<line x1="${p.x}" y1="${p.y}" x2="${c.x}" y2="${c.y}" stroke="var(--color-border-secondary)" stroke-width="0.8" fill="none"/>`;}
+  }
+  for(let i=0;i<n;i++){
+    const{x,y}=positions[i];
+    const col=getNodeColor(i);
+    const r=i===0?24:20;
+    const isNew=opts.newIdx===i;
+    const isExt=opts.extractIdx===i;
+    svg+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${col.fill}" stroke="${col.stroke}" stroke-width="${i===0?1.5:1}" ${isNew?'opacity="0.5"':''} ${isExt?'stroke-dasharray="4 2"':''}/>`;
+    svg+=`<text x="${x}" y="${y+1}" text-anchor="middle" dominant-baseline="central" font-size="${i===0?14:12}" font-weight="500" fill="${col.text}">${heap[i]}</text>`;
+    svg+=`<text x="${x}" y="${y+r+12}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">[${i}]</text>`;
+  }
+  svg+='</svg>';
+  wrap.innerHTML=svg;
+  renderArray();
+}
+
+function renderArray(){
+  const d=document.getElementById('arr-display');
+  if(!d)return;
+  d.innerHTML='';
+  heap.forEach((v,i)=>{
+    const cell=document.createElement('div');
+    cell.className='arr-cell';
+    const h=highlights[i];
+    if(h==='swap')cell.classList.add('swap');
+    else if(h==='compare')cell.classList.add('comparing');
+    else if(i===0)cell.classList.add('highlight');
+    cell.innerHTML=`<div class="val">${v}</div><div class="idx">[${i}]</div>`;
+    d.appendChild(cell);
+  });
+}
+
+const QUESTIONS=[
+  {q:"In a max heap, where is the largest value always located?",opts:["Last element","Middle of the array","Root (index 0)","Random position"],ans:2,exp:"The root (index 0) always holds the maximum value — that's the defining property of a max heap."},
+  {q:"What operation is performed after inserting a new element into a heap?",opts:["Heapify down","Sort the array","Heapify up","Rebuild entire tree"],ans:2,exp:"Heapify up! The new element is placed at the end and bubbled up by comparing with its parent."},
+  {q:"In a heap stored as an array, what is the parent index of node at index i?",opts:["i - 1","i / 2","floor((i-1) / 2)","i + 1"],ans:2,exp:"Parent index = floor((i-1)/2). This is the key formula for navigating a heap stored in an array."},
+  {q:"What happens to the heap after the root is extracted?",opts:["Heap becomes empty","Last element moves to root, then heapify down","First element shifts left","Heap is sorted"],ans:1,exp:"Last element replaces root, then heapify down pushes it to its correct position."},
+  {q:"In a min heap, which element is at the root?",opts:["The largest","A random element","The smallest","The median"],ans:2,exp:"Min heap root = minimum element. Parent is always less than or equal to its children."},
+  {q:"What is the time complexity of inserting into or extracting from a heap?",opts:["O(1)","O(n)","O(log n)","O(n log n)"],ans:2,exp:"O(log n) — both operations travel at most the tree height, which is log n for a complete binary tree."},
+  {q:"A heap is which type of binary tree?",opts:["Full binary tree","Balanced BST","Complete binary tree","Perfect binary tree"],ans:2,exp:"A heap is always a complete binary tree — all levels fully filled except the last (left to right)."},
+  {q:"Which data structure uses a heap internally for its implementation?",opts:["Stack","Queue","Priority Queue","Linked List"],ans:2,exp:"Priority Queue! The heap gives it O(log n) insert and O(1) or O(log n) extract-min/max."},
+  {q:"In heapify down, which child does the element swap with in a max heap?",opts:["Left child always","Smaller child","Larger child","Either child randomly"],ans:2,exp:"Larger child — to maintain max heap property, we swap with the larger of the two children."},
+  {q:"What is the left child index of a node at index i in an array-based heap?",opts:["2i","2i + 1","2i - 1","i + 1"],ans:1,exp:"Left child = 2i + 1. Right child = 2i + 2. These formulas define the tree structure in the array."},
+  {q:"If a heap has 7 elements, what is its height (number of levels)?",opts:["2","3","4","7"],ans:1,exp:"Height = floor(log2(7)) = 2, so 3 levels (0, 1, 2). A complete binary tree with 7 nodes is a perfect tree of height 2."},
+  {q:"Which algorithm uses a min heap to always expand the shortest-distance node?",opts:["BFS","DFS","Dijkstra's algorithm","Binary search"],ans:2,exp:"Dijkstra's shortest path algorithm uses a min-heap (priority queue) to always process the nearest unvisited node."},
+  {q:"What does heapify up compare to decide whether to swap?",opts:["Current node vs its sibling","Current node vs its children","Current node vs its parent","Current node vs the root"],ans:2,exp:"Heapify up compares with the parent. If current > parent (max heap), they swap and the process continues."},
+];
+
+let quizIdx=0,quizScore=0,quizStarted=false,quizAnswered=false;
+function initQuiz(){quizStarted=true;quizIdx=0;quizScore=0;quizAnswered=false;renderQ();}
+function renderQ(){
+  const q=QUESTIONS[quizIdx];
+  document.getElementById('qnum').textContent=`Q${quizIdx+1} / ${QUESTIONS.length}`;
+  document.getElementById('qscore').textContent=`Score: ${quizScore}`;
+  document.getElementById('qfill').style.width=Math.round((quizIdx/QUESTIONS.length)*100)+'%';
+  document.getElementById('quiz-q').innerHTML=`<span>Q${quizIdx+1}.</span> ${q.q}`;
+  const opts=document.getElementById('quiz-opts');
+  opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.textContent=`${String.fromCharCode(65+i)}) ${o}`;
+    btn.onclick=()=>answerQ(i,btn);
+    opts.appendChild(btn);
+  });
+  document.getElementById('quiz-fb').textContent='';
+  document.getElementById('quiz-next').innerHTML='';
+  quizAnswered=false;
+}
+function answerQ(i,btn){
+  if(quizAnswered)return;
+  quizAnswered=true;
+  const q=QUESTIONS[quizIdx];
+  document.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
+  const fb=document.getElementById('quiz-fb');
+  if(i===q.ans){
+    btn.classList.add('correct');quizScore++;
+    fb.textContent='Correct! '+q.exp;fb.style.color='var(--color-text-success)';
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt')[q.ans].classList.add('correct');
+    fb.textContent='Not quite. '+q.exp;fb.style.color='var(--color-text-danger)';
+  }
+  document.getElementById('qscore').textContent=`Score: ${quizScore}`;
+  const nxt=document.getElementById('quiz-next');
+  if(quizIdx<QUESTIONS.length-1){
+    nxt.innerHTML='<button class="ctrl-btn" onclick="quizIdx++;renderQ()">Next →</button>';
+  } else {
+    nxt.innerHTML='<button class="ctrl-btn" onclick="finishQuiz()">See Results</button>';
+  }
+}
+function finishQuiz(){
+  const pct=Math.round(quizScore/QUESTIONS.length*100);
+  const em=pct>=80?'Excellent!':pct>=50?'Good effort!':'Keep exploring!';
+  document.getElementById('quiz-q').innerHTML=`${em} You scored <span>${quizScore} / ${QUESTIONS.length}</span> (${pct}%)`;
+  document.getElementById('quiz-opts').innerHTML='';
+  const fb=document.getElementById('quiz-fb');
+  fb.textContent=pct>=80?'You clearly understand heaps and priority queues.':pct>=50?'Review the simulation — watch heapify up and down in action.':'Go back to the simulation and step through some inserts and extracts!';
+  fb.style.color=pct>=80?'var(--color-text-success)':'var(--color-text-warning)';
+  document.getElementById('quiz-next').innerHTML='<button class="ctrl-btn" onclick="initQuiz()">Retry ↺</button>';
+  document.getElementById('qfill').style.width='100%';
+}
+
+(function animateLanding(){
+  const boxes=[document.getElementById('wb3'),document.getElementById('wb4')];
+  let step=0;
+  setInterval(()=>{
+    step=(step+1)%4;
+    if(step===1)boxes[0].style.opacity='1';
+    if(step===2)boxes[1].style.opacity='1';
+    if(step===3){boxes.forEach(b=>b.style.opacity='0');}
+  },1000);
+})();
+
+renderTree();updateStats();
+</script>
